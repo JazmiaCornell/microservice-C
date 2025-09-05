@@ -5,6 +5,9 @@ const app = express();
 const cors = require("cors");
 const bodyParser = require("body-parser");
 
+const PORT = process.env.PORT || 8089;
+const CORS_ORIGIN = process.env.CORS_ORIGIN;
+
 // Citation Scope: Setting up Stripe implementation for payments
 // Date: 05/04/2025
 // Originality: Adapted
@@ -14,7 +17,13 @@ app.use(express.static("public"));
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 app.use(express.json());
-app.use(cors());
+// app.use(cors());
+app.use(
+  cors({
+    origin: CORS_ORIGIN,
+    credentials: true,
+  })
+);
 
 // sends payment request to stripe for processing
 app.post("/create-payment-intent", async (req, res) => {
@@ -28,6 +37,7 @@ app.post("/create-payment-intent", async (req, res) => {
       automatic_payment_methods: { enabled: true },
     });
 
+    console.log({ clientSecret: paymentIntent.client_secret });
     res.send({
       clientSecret: paymentIntent.client_secret,
     });
@@ -38,6 +48,6 @@ app.post("/create-payment-intent", async (req, res) => {
 });
 
 // listener
-app.listen(8089, () => {
-  console.log("server listening on port 8089, microservice-C");
+app.listen(PORT, () => {
+  console.log(`microservice-C server listening on port ${PORT}`);
 });
